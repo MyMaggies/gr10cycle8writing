@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macbeth vs Banquo - Venn Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .venn-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .venn-diagram {
+            position: relative;
+            height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .circle {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            border: 5px solid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 30px;
+            transition: all 0.3s ease;
+        }
+
+        .circle.drag-over {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .macbeth-circle {
+            left: 80px;
+            background: rgba(220, 53, 69, 0.08);
+            border-color: #dc3545;
+        }
+
+        .banquo-circle {
+            right: 80px;
+            background: rgba(40, 167, 69, 0.08);
+            border-color: #28a745;
+        }
+
+        .circle-label {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding: 12px 30px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .macbeth-circle .circle-label {
+            background: #dc3545;
+        }
+
+        .banquo-circle .circle-label {
+            background: #28a745;
+        }
+
+        .overlap-zone {
+            position: absolute;
+            width: 300px;
+            height: 500px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 193, 7, 0.12);
+            border-left: 5px solid #ffc107;
+            border-right: 5px solid #ffc107;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 25px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .overlap-zone.drag-over {
+            background: rgba(255, 193, 7, 0.25);
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.5);
+        }
+
+        .overlap-zone .circle-label {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .drop-zone {
+            flex: 1;
+            width: 100%;
+            min-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 5px;
+        }
+
+        .dropped-trait {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            transition: all 0.2s ease;
+        }
+
+        .dropped-trait:hover {
+            transform: translateX(3px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+
+        .macbeth-circle .dropped-trait {
+            border-left: 4px solid #dc3545;
+        }
+
+        .banquo-circle .dropped-trait {
+            border-left: 4px solid #28a745;
+        }
+
+        .overlap-zone .dropped-trait {
+            border-left: 4px solid #ffc107;
+        }
+
+        .remove-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #da190b;
+            transform: scale(1.1);
+        }
+
+        .trait-bank {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .trait-bank h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+
+        .trait-bank p {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .trait {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            border-radius: 8px;
+            cursor: move;
+            font-weight: bold;
+            font-size: 0.95em;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            user-select: none;
+            text-align: center;
+        }
+
+        .trait:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .trait.dragging {
+            opacity: 0.5;
+            transform: rotate(3deg) scale(0.95);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: white;
+            color: #667eea;
+            border: 3px solid #667eea;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .control-btn.export {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+
+        .control-btn.export:hover {
+            background: #45a049;
+        }
+
+        @media (max-width: 1200px) {
+            .venn-diagram {
+                height: 600px;
+            }
+
+            .circle {
+                width: 400px;
+                height: 400px;
+            }
+
+            .macbeth-circle {
+                left: 50px;
+            }
+
+            .banquo-circle {
+                right: 50px;
+            }
+
+            .overlap-zone {
+                width: 250px;
+                height: 400px;
+            }
+
+            .traits {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .venn-diagram {
+                height: 900px;
+                flex-direction: column;
+            }
+
+            .circle {
+                position: static;
+                width: 100%;
+                height: 250px;
+                margin: 10px 0;
+            }
+
+            .overlap-zone {
+                position: static;
+                width: 100%;
+                height: auto;
+                min-height: 250px;
+                transform: none;
+                border: 5px solid #ffc107;
+            }
+
+            .traits {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ Macbeth vs Banquo: Character Comparison</h1>
+            <p class="subtitle">Drag traits to the correct section of the Venn diagram</p>
+        </div>
+
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <p><strong>1.</strong> Drag character traits from below into the Venn diagram above</p>
+            <p><strong>2.</strong> Place traits unique to <strong style="color:#dc3545;">Macbeth</strong> in the RED circle</p>
+            <p><strong>3.</strong> Place traits unique to <strong style="color:#28a745;">Banquo</strong> in the GREEN circle</p>
+            <p><strong>4.</strong> Place traits they <strong style="color:#ffc107;">BOTH SHARE</strong> in the YELLOW overlapping section</p>
+            <p><strong>5.</strong> Click "Take Screenshot" when finished to save your work</p>
+        </div>
+
+        <div class="venn-container">
+            <div class="venn-diagram" id="vennDiagram">
+                <div class="circle macbeth-circle" id="macbethZone">
+                    <div class="circle-label">MACBETH</div>
+                    <div class="drop-zone" id="macbethDropZone"></div>
+                </div>
+
+                <div class="overlap-zone" id="overlapZone">
+                    <div class="circle-label">BOTH</div>
+                    <div class="drop-zone" id="overlapDropZone"></div>
+                </div>
+
+                <div class="circle banquo-circle" id="banquoZone">
+                    <div class="circle-label">BANQUO</div>
+                    <div class="drop-zone" id="banquoDropZone"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="trait-bank">
+            <h2>🎭 Character Traits Bank</h2>
+            <p>👇 Drag these traits to the Venn diagram above 👆</p>
+            <div class="traits" id="traitBank"></div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn export" id="exportBtn">📸 Take Screenshot</button>
+            <button class="control-btn" id="resetBtn">↻ Reset Diagram</button>
+            <button class="control-btn" id="addCustomBtn">➕ Add Custom Trait</button>
+        </div>
+    </div>
+
+    <script>
+        const traits = [
+            // Macbeth-specific (4)
+            "Murders Duncan",
+            "Becomes tyrannical king",
+            "Cannot control guilt",
+            "Descends into paranoia",
+            
+            // Banquo-specific (4)
+            "Remains loyal to king",
+            "Resists evil temptation",
+            "Maintains moral integrity",
+            "Murdered by Macbeth",
+            
+            // Both share (6)
+            "Scottish nobleman",
+            "Brave warrior",
+            "Hears witches' prophecy",
+            "Has ambition",
+            "Friend (initially)",
+            "Encounters supernatural"
+        ];
+
+        let draggedElement = null;
+        let usedTraits = new Set();
+
+        function initTraitBank() {
+            const traitBank = document.getElementById('traitBank');
+            traitBank.innerHTML = '';
+
+            traits.forEach((trait, index) => {
+                if (!usedTraits.has(trait)) {
+                    const traitEl = createTraitElement(trait, index);
+                    traitBank.appendChild(traitEl);
+                }
+            });
+        }
+
+        function createTraitElement(trait, index) {
+            const div = document.createElement('div');
+            div.className = 'trait';
+            div.draggable = true;
+            div.textContent = trait;
+            div.dataset.trait = trait;
+            div.dataset.index = index;
+
+            div.addEventListener('dragstart', handleDragStart);
+            div.addEventListener('dragend', handleDragEnd);
+
+            return div;
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.target.innerHTML);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragEnter(e) {
+            const zone = e.currentTarget;
+            if (zone.classList.contains('circle') || zone.classList.contains('overlap-zone')) {
+                zone.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+
+            if (draggedElement) {
+                const trait = draggedElement.dataset.trait;
+                const dropZone = zone.querySelector('.drop-zone');
+                
+                if (dropZone) {
+                    addTraitToZone(trait, dropZone);
+                    usedTraits.add(trait);
+                    draggedElement.remove();
+                }
+            }
+
+            return false;
+        }
+
+        function addTraitToZone(trait, dropZone) {
+            const droppedTrait = document.createElement('div');
+            droppedTrait.className = 'dropped-trait';
+            droppedTrait.draggable = true;
+            droppedTrait.dataset.trait = trait;
+            
+            const text = document.createElement('span');
+            text.textContent = trait;
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = '✕';
+            removeBtn.onclick = () => removeTrait(droppedTrait, trait);
+            
+            droppedTrait.appendChild(text);
+            droppedTrait.appendChild(removeBtn);
+            
+            // Allow re-dragging within diagram
+            droppedTrait.addEventListener('dragstart', (e) => {
+                draggedElement = e.currentTarget;
+                e.currentTarget.style.opacity = '0.5';
+            });
+            
+            droppedTrait.addEventListener('dragend', (e) => {
+                e.currentTarget.style.opacity = '1';
+            });
+            
+            dropZone.appendChild(droppedTrait);
+        }
+
+        function removeTrait(element, trait) {
+            element.remove();
+            usedTraits.delete(trait);
+            initTraitBank();
+        }
+
+        function setupDropZones() {
+            const zones = ['macbethZone', 'banquoZone', 'overlapZone'];
+            
+            zones.forEach(zoneId => {
+                const zone = document.getElementById(zoneId);
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function resetDiagram() {
+            document.getElementById('macbethDropZone').innerHTML = '';
+            document.getElementById('banquoDropZone').innerHTML = '';
+            document.getElementById('overlapDropZone').innerHTML = '';
+            usedTraits.clear();
+            initTraitBank();
+        }
+
+        function exportDiagram() {
+            alert('📸 Screenshot Instructions:\n\n1. Windows: Press "Windows Key + Shift + S" to take a screenshot\n2. Mac: Press "Command + Shift + 4" to take a screenshot\n3. Mobile: Use your device\'s screenshot function\n\nOr copy the traits below to your workbook:\n\n' + getDiagramText());
+        }
+
+        function getDiagramText() {
+            let text = '=== MACBETH vs BANQUO ===\n\n';
+            
+            text += 'MACBETH ONLY:\n';
+            document.querySelectorAll('#macbethDropZone .dropped-trait span').forEach(el => {
+                text += '• ' + el.textContent + '\n';
+            });
+            
+            text += '\nBOTH SHARE:\n';
+            document.querySelectorAll('#overlapDropZone .dropped-trait span').forEach(el => {
+                text += '• ' + el.textContent + '\n';
+            });
+            
+            text += '\nBANQUO ONLY:\n';
+            document.querySelectorAll('#banquoDropZone .dropped-trait span').forEach(el => {
+                text += '• ' + el.textContent + '\n';
+            });
+            
+            return text;
+        }
+
+        function addCustomTrait() {
+            const trait = prompt('Enter a custom character trait:');
+            if (trait && trait.trim()) {
+                traits.push(trait.trim());
+                initTraitBank();
+            }
+        }
+
+        // Event listeners
+        document.getElementById('exportBtn').addEventListener('click', exportDiagram);
+        document.getElementById('resetBtn').addEventListener('click', resetDiagram);
+        document.getElementById('addCustomBtn').addEventListener('click', addCustomTrait);
+
+        // Initialize
+        setupDropZones();
+        initTraitBank();
+    </script>
+</body>
+</html>
